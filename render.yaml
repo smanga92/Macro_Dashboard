@@ -19,7 +19,6 @@ services:
         generateValue: true
       - key: DB_PATH
         value: /var/data/macro.db
-      # FRONTEND_URL: set to your Render domain after first deploy
     disk:
       name: macro-db
       mountPath: /var/data
@@ -31,7 +30,7 @@ services:
     runtime: node
     region: oregon
     plan: starter
-    schedule: "0 7 * * 1-5"  # 07:00 UTC Mon-Fri. Adjust to your preferred time.
+    schedule: "0 7 * * 1-5"
     buildCommand: cd backend && npm install
     startCommand: node cron/morning.js
     envVars:
@@ -44,18 +43,14 @@ services:
           envVarKey: ENCRYPTION_KEY
       - key: DB_PATH
         value: /var/data/macro.db
-    disk:
-      name: macro-db
-      mountPath: /var/data
-      sizeGB: 1
 
-  # ── Post-event refresh cron (runs every minute) ──────────────────
+  # ── Post-event refresh cron ──────────────────────────────────────
   - type: cron
     name: macro-post-event
     runtime: node
     region: oregon
     plan: starter
-    schedule: "* * * * *"   # Every minute — checks for pending post-event jobs
+    schedule: "* * * * *"
     buildCommand: cd backend && npm install
     startCommand: node cron/post-event.js
     envVars:
@@ -68,10 +63,6 @@ services:
           envVarKey: ENCRYPTION_KEY
       - key: DB_PATH
         value: /var/data/macro.db
-    disk:
-      name: macro-db
-      mountPath: /var/data
-      sizeGB: 1
 
   # ── Source health check cron ─────────────────────────────────────
   - type: cron
@@ -79,7 +70,7 @@ services:
     runtime: node
     region: oregon
     plan: starter
-    schedule: "*/30 * * * *"  # Every 30 minutes
+    schedule: "*/30 * * * *"
     buildCommand: cd backend && npm install
     startCommand: node cron/health-check.js
     envVars:
@@ -92,7 +83,3 @@ services:
           envVarKey: ENCRYPTION_KEY
       - key: DB_PATH
         value: /var/data/macro.db
-    disk:
-      name: macro-db
-      mountPath: /var/data
-      sizeGB: 1
